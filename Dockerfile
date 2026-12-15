@@ -45,11 +45,19 @@ RUN test -s /etc/ssl/certs/ca-certificates.crt \
     && ! grep -qF "MIICTjCCAdOgAwIBAgIKPPYHqWhwDtqLhDAKBggqhkjOPQQDAzBrMQswCQYDVQQG" /etc/ssl/certs/ca-certificates.crt \
     && ! test -e /etc/ssl/certs/emSign_ECC_Root_CA_-_G3.pem
 
-# Install yq (Pinned Version)
+# Install yq (Pinned Version + Digest)
+# YQ_SHA256 must match YQ_VERSION/YQ_BINARY; take it from the SHA-256 column of
+# the release's `checksums` file when bumping either. The binary is fetched
+# once and the verified file is the one installed.
 ARG YQ_VERSION=v4.44.3
 ARG YQ_BINARY=yq_linux_amd64
-RUN curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/${YQ_BINARY}" -o /usr/bin/yq && \
-    chmod +x /usr/bin/yq
+ARG YQ_SHA256=a2c097180dd884a8d50c956ee16a9cec070f30a7947cf4ebf87d5f36213e9ed7
+RUN set -euo pipefail && \
+    tmp="$(mktemp -d)" && \
+    curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/${YQ_BINARY}" -o "${tmp}/yq" && \
+    echo "${YQ_SHA256}  ${tmp}/yq" | sha256sum -c - && \
+    install -m 0755 "${tmp}/yq" /usr/bin/yq && \
+    rm -rf "${tmp}"
 
 # -----------------------------------------
 # TARGET: thruster
