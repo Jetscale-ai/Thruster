@@ -30,7 +30,8 @@ gh run view <run-id> --repo Jetscale-ai/Thruster --log-failed
 ## 2. Release Flow
 
 - Entry workflow: `.github/workflows/release.yml`
-- Release execution: `Jetscale-ai/Booster/.github/workflows/release.yml@main`
+- Release execution: `Jetscale-ai/Booster/.github/workflows/release.yml`,
+  pinned to a reviewed full commit SHA with explicitly passed secrets
 - Downstream handoff: dispatch `Jetscale-ai/Booster` workflow
   `booster-release.yml` after a successful `main` release
 

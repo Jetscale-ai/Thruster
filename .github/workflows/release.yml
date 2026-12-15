@@ -10,13 +10,18 @@ env:
 
 jobs:
   release:
-    uses: Jetscale-ai/Booster/.github/workflows/release.yml@main
+    # Pinned to a reviewed Booster commit: this job receives publish
+    # credentials, so a new Booster commit must be reviewed before the pin moves.
+    uses: Jetscale-ai/Booster/.github/workflows/release.yml@19dda6a5eeefe30ac9cf482065d64ed22ef307c1
     with:
       image_name: thruster
       dockerfile: ./Dockerfile
       publish_to_dockerhub: true
       push_git_tag: true
-    secrets: inherit
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      JETSCALEBOT_GITHUB_TOKEN: ${{ secrets.JETSCALEBOT_GITHUB_TOKEN }}
 
   trigger-booster:
     name: Trigger booster release
