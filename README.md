@@ -36,6 +36,22 @@ docker buildx build --target thruster-dev .
 docker buildx build --target thruster .
 ```
 
+### Updating base images
+
+Both `FROM` lines are pinned by digest (`image:tag@sha256:...`), so the build
+ignores where the tag currently points. To move to a new base, resolve the
+multi-arch index digest, cross-check it (for example against
+[docker-library/repo-info](https://github.com/docker-library/repo-info)), and
+update the `FROM` line in a reviewed change:
+
+```bash
+docker buildx imagetools inspect ubuntu:24.04 --format '{{json .Manifest.Digest}}'
+docker buildx imagetools inspect alpine:3.22.8 --format '{{json .Manifest.Digest}}'
+```
+
+The `yq` download is verified against `YQ_SHA256`; update it together with
+`YQ_VERSION` using the release's `checksums` file.
+
 ## Release
 
 This repo releases via the shared **Booster** reusable workflow:
