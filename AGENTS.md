@@ -19,7 +19,9 @@ environment for downstream build systems.
 
 ### 0.1 Universal Red Lines (Excerpt)
 
-- Agents must never execute commits, pushes, or tags.
+- Agents must not commit or push except as allowed by the ratified
+  [delivery policy](#delivery-policy). Agents must never create Git tags,
+  publish releases, or move stable image aliases by hand.
 - Agents must never output, log, or persist secrets.
 - Agents must never impersonate humans.
 
@@ -139,6 +141,44 @@ Core mandates:
 - After a successful `main` release, dispatch Booster's top-level release
   workflow so downstream images rebuild against the newest Thruster base.
 
+### Delivery policy
+
+**Status:** Proposed amendment. **Proposed:** 2027-01-01. **Owner:** Jetscale
+Platform. **Effective:** when a person reviews and commits this amendment and it
+is published on Thruster `main`. Until then, the existing ban on agent commits
+and pushes remains in force. This draft cannot authorize its own commit, push,
+or merge.
+
+**Rationale:** Remove routine handoffs for base-image work while keeping
+attributable delivery and human review for consequential changes (Business Goal;
+SOC 2 CC8.1).
+
+- Under Governance's
+  [requested commits and default-branch delivery](https://github.com/Jetscale-ai/Governance/blob/main/AGENTS.md#requested-commits-and-default-branch-delivery),
+  agents may commit on, create, or fast-forward explicitly authorized,
+  non-protected Thruster task branches. Each action needs an explicit attended
+  request or a human-approved, committed standing workflow. Record the actual
+  actor and authorization, and verify branch rules and required checks. This
+  grant does not cover ref deletion or history rewrites. Changes to this
+  constitution still require human review and a ratifying commit.
+- Deliver changes to `main` by pull request, not by direct push. Record a
+  [DR-007](https://github.com/Jetscale-ai/Governance/blob/main/docs/decisions/DR-007-AUTOMATION-pr-risk-assessment.md)
+  risk assessment for the current head before merging. Low and Medium need no
+  additional Thruster human approval. High and Critical require a person's own
+  approval on the current head. After the required approval, a person need not
+  execute the merge unless another rule requires it.
+- This policy authorizes agent merges only for PRs into `main`, with an explicit
+  attended merge request or a human-approved, committed standing workflow that
+  covers the action and its effects. An approval is not an instruction to merge.
+  Follow
+  [Bot review and merge](https://github.com/Jetscale-ai/Governance/blob/main/AGENTS.md#bot-review-and-merge),
+  applicable
+  [DR-092](https://github.com/Jetscale-ai/Governance/blob/main/docs/decisions/DR-092-AUTOMATION-referee-pr-risk-and-merge.md)
+  holds, and GitHub protections without bypass. Under Rule 11, `unstable` to
+  `main` promotions still need a person's approval at any risk level. A merge
+  can trigger stable publication and Booster dispatch. This grant does not
+  authorize manual release dispatch, publication, or deployment.
+
 ### Unstable prerelease publication
 
 **Owner:** Jetscale Platform. **Effective:** on human review, commit and
@@ -148,11 +188,12 @@ chain (Business Goal; SOC 2 CC8.1).
 
 Thruster adopts Governance's
 [Unstable Prerelease Publication](https://github.com/Jetscale-ai/Governance/blob/main/AGENTS.md#unstable-prerelease-publication)
-for human-managed `origin/unstable` only. The agent commit, push and tag ban
-above stays in force; this is standing CI publication, not a designated
-agent-autonomy lane. Before the first `unstable` push, a human owner verifies
-permissions and downstream behavior as described in
-[repository operations](.agents/operations.md#publish-from-unstable).
+for human-managed `origin/unstable` only. This is standing CI publication, not a
+designated agent-autonomy lane. Agents must not create or advance `unstable`, by
+push or PR merge. Before the first `unstable` push, the owner must confirm the
+permission and downstream checks in
+[repository operations](.agents/operations.md#publish-from-unstable). CI does
+not require a human approval for each candidate publication.
 
 - A same-repository push to `unstable` must pass `Validate images` on the exact
   source SHA, including both Docker build and smoke checks. The default-branch
