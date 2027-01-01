@@ -56,11 +56,11 @@ Stable releases run from `main` via the shared **Booster** reusable workflow:
 Versioning is driven by `go-semantic-release` (commit history); images are
 published to GHCR and optionally Docker Hub (if credentials exist).
 
-The separate `unstable` lane publishes both tested images to GHCR as
-`<base>-unstable.<run_id>.<run_attempt>`, with a matching Git tag and GitHub
-prerelease. It does not update `latest`, publish to Docker Hub, dispatch
-Booster, or deploy. See
-[activation and recovery](.agents/operations.md#activate-the-unstable-lane).
+A successful validation of a push to `unstable` automatically publishes both
+verified images to GHCR as `<base>-unstable.<run_id>.<run_attempt>`, with a
+matching Git tag and GitHub prerelease. It does not update `latest`, publish to
+Docker Hub, dispatch Booster, or deploy. See
+[publication and recovery](.agents/operations.md#publish-from-unstable).
 
 ## License
 
