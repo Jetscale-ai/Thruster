@@ -20,8 +20,9 @@ environment for downstream build systems.
 ### 0.1 Universal Red Lines (Excerpt)
 
 - Agents must not commit or push except as allowed by the ratified
-  [delivery policy](#delivery-policy). Agents must never create Git tags,
-  publish releases, or move stable image aliases by hand.
+  [delivery policy](#delivery-policy) or
+  [unstable lane](#unstable-prerelease-publication). Agents must never create
+  Git tags, publish releases, or move stable image aliases by hand.
 - Agents must never output, log, or persist secrets.
 - Agents must never impersonate humans.
 
@@ -145,9 +146,8 @@ Core mandates:
 
 **Status:** Proposed amendment. **Proposed:** 2027-01-01. **Owner:** Jetscale
 Platform. **Effective:** when a person reviews and commits this amendment and it
-is published on Thruster `main`. Until then, the existing ban on agent commits
-and pushes remains in force. This draft cannot authorize its own commit, push,
-or merge.
+is published on Thruster `main`. Until then, the previously published policy
+applies. This draft cannot authorize its own commit, push, or merge.
 
 **Rationale:** Remove routine handoffs for base-image work while keeping
 attributable delivery and human review for consequential changes (Business Goal;
@@ -167,33 +167,50 @@ SOC 2 CC8.1).
   additional Thruster human approval. High and Critical require a person's own
   approval on the current head. After the required approval, a person need not
   execute the merge unless another rule requires it.
-- This policy authorizes agent merges only for PRs into `main`, with an explicit
-  attended merge request or a human-approved, committed standing workflow that
-  covers the action and its effects. An approval is not an instruction to merge.
-  Follow
+- Authorized SWE agents may review and merge PRs into `main` or `unstable`. In
+  an attended session, review and merge require explicit requests for the
+  respective actions. Standing automation needs human-approved, committed
+  instructions covering the action and its effects. An approval is not an
+  instruction to merge. Follow
   [Bot review and merge](https://github.com/Jetscale-ai/Governance/blob/main/AGENTS.md#bot-review-and-merge),
   applicable
   [DR-092](https://github.com/Jetscale-ai/Governance/blob/main/docs/decisions/DR-092-AUTOMATION-referee-pr-risk-and-merge.md)
-  holds, and GitHub protections without bypass. Under Rule 11, `unstable` to
-  `main` promotions still need a person's approval at any risk level. A merge
-  can trigger stable publication and Booster dispatch. This grant does not
-  authorize manual release dispatch, publication, or deployment.
+  holds, and GitHub protections without bypass. Require `Validate images` to
+  pass on the current PR head for either target. Under Rule 11, `unstable` to
+  `main` promotions still need a person's approval at any risk level. Merging to
+  `main` can trigger stable publication and Booster dispatch; merging to
+  `unstable` can trigger the candidate lane below. This grant does not authorize
+  manual release dispatch, publication, or deployment.
 
 ### Unstable prerelease publication
 
 **Owner:** Jetscale Platform. **Effective:** on human review, commit and
-publication of this adoption and the checked-in workflows on Thruster `main`.
-**Rationale:** Test the next base images without changing the stable dependency
-chain (Business Goal; SOC 2 CC8.1).
+publication of this amendment on Thruster `main`. Until then, `origin/unstable`
+remains human-managed and the existing CI publisher is unchanged. **Rationale:**
+Let SWE agents test candidate base images without a push handoff or a change to
+the stable dependency chain (Business Goal; SOC 2 CC8.1).
 
-Thruster adopts Governance's
+Thruster designates `origin/unstable` (`refs/heads/unstable` in
+`Jetscale-ai/Thruster`) as a non-customer integration lane under Governance's
+[Designated Unstable Autonomy](https://github.com/Jetscale-ai/Governance/blob/main/AGENTS.md#designated-unstable-autonomy)
+and retains its
 [Unstable Prerelease Publication](https://github.com/Jetscale-ai/Governance/blob/main/AGENTS.md#unstable-prerelease-publication)
-for human-managed `origin/unstable` only. This is standing CI publication, not a
-designated agent-autonomy lane. Agents must not create or advance `unstable`, by
-push or PR merge. Before the first `unstable` push, the owner must confirm the
-permission and downstream checks in
-[repository operations](.agents/operations.md#publish-from-unstable). CI does
-not require a human approval for each candidate publication.
+registration. A human request targeting this lane authorizes an SWE agent to
+make and validate the requested changes, create machine-attributed commits, and
+create the ref from ratified `origin/main` or advance it by fast-forward. The
+request covers the registered CI publication below without a separate push or
+release approval. Branch state alone grants nothing. Independently started
+automation requires human-approved, committed instructions.
+
+Before any push, verify the actual push identity and applicable branch rules.
+Where a protection applies, direct writes require the
+[verified-exempt unstable-write exception](https://github.com/Jetscale-ai/Governance/blob/main/AGENTS.md#verified-exempt-unstable-writes)
+and its complete, current provider evidence under the
+[branch-protection protocol](https://github.com/Jetscale-ai/Governance/blob/main/.agents/codex/protocols/branch-protection.md#verified-exempt-unstable-writes).
+This exception does not authorize PR merges, changing GitHub controls,
+force-pushes, or deleting refs. The authorized operator performs the first-push
+and per-run checks in
+[repository operations](.agents/operations.md#publish-from-unstable).
 
 - A same-repository push to `unstable` must pass `Validate images` on the exact
   source SHA, including both Docker build and smoke checks. The default-branch
@@ -205,10 +222,11 @@ not require a human approval for each candidate publication.
   verifying both digests, it may create the matching `v<version>` tag at the
   tested SHA and the matching GitHub prerelease. It records the source SHA,
   validation and publication runs and attempts, identity and digests.
-- Jobs are bounded to 20 minutes each. CI serializes publication, and operators
-  run one candidate through validation and publication at a time. A failed or
-  uncertain write stops that attempt without overwriting an existing image or
-  ref. The owner verifies partial outcomes before authorizing a new attempt.
+- Jobs are bounded to 20 minutes each. Run one candidate through validation and
+  publication at a time. Stop on failed validation, branch divergence, unknown
+  effects, stale source, collisions, or uncertain publication. The runbook
+  defines the evidence, retry budget, and recovery; never overwrite or delete a
+  published artifact or tag.
 - No mutable aliases, stable releases, Docker Hub, Booster dispatch, or
   deployment are authorized by this lane. Downstream candidates require a
   separate adoption. Pull requests validate only.

@@ -35,54 +35,67 @@ gh run view <run-id> --repo Jetscale-ai/Thruster --log-failed
 
 ### Deliver changes to main
 
-The [delivery amendment](../AGENTS.md#delivery-policy) is not effective until
-human-ratified on `main`. Until then, a person must commit and push. Once it
-lands, authorized agents can commit and push to non-protected task branches.
-Deliver to `main` by pull request. Before merging, the agent must verify that
-`Validate images` passed for that PR head, that a current-head DR-007 risk
-assessment is recorded, and that all required checks, approvals and holds are
-satisfied. Do not rely on Referee or on GitHub enforcing these local policy
-checks. Low and Medium need no additional Thruster human approval; High and
-Critical need a person's current-head approval. `unstable` to `main` promotions
-still need a person's approval at every tier.
+Follow the ratified [delivery policy](../AGENTS.md#delivery-policy). Deliver to
+`main` by pull request. Before merging, verify that `Validate images` passed for
+that PR head, that a current-head DR-007 risk assessment is recorded, and that
+all required checks, approvals and holds are satisfied. Do not rely on Referee
+or GitHub to enforce local policy. Low and Medium need no additional Thruster
+human approval; High and Critical need a person's current-head approval.
+Governance's DR-092 Rule 11 still requires a person's approval for an `unstable`
+to `main` promotion at every risk level.
 
 A `main` merge can run the stable release and dispatch Booster, including when
 Thruster publishes no new version. Opening or validating a PR does not publish
-images. Never use a merge to test candidate publication.
+images. Never merge to `main` to test candidate publication.
 
 ### Publish from unstable
 
-1. The human-reviewed adoption and workflows must be on Thruster `main`. Before
-   the first `unstable` push, verify both public GHCR packages grant the
-   Thruster workflow write access, tag and release rules permit its
-   `GITHUB_TOKEN` to create the named prereleases, and no downstream automation
-   treats prereleases as stable. Restrict `unstable` writes to authorized
-   operators. Do not introduce another writer for the candidate tag namespace:
-   GHCR tag absence checks and the subsequent writes are not atomic.
-2. Create or advance `unstable` from the ratified `main` revision with a normal
-   human push. `Validate images` tests the exact push SHA. On success, the
-   default-branch publisher automatically consumes that attempt's archive only
-   if the validator matches and the branch still points to the tested SHA.
-   Coordinate one candidate at a time: wait for validation and publication to
-   finish before pushing `unstable` again or rerunning either workflow.
-3. Verify the completed prerelease records both GHCR digests, its Git tag
+1. Read the [unstable lane](../AGENTS.md#unstable-prerelease-publication) on
+   Thruster `main`. Until agent autonomy is ratified there, only a person may
+   create or advance `unstable`. After ratification an authorized SWE agent can
+   perform these checks and push without a separate human sign-off.
+2. Before the first push, and after any relevant permission or consumer change,
+   verify both public GHCR packages grant the Thruster workflow write access,
+   tag and release rules permit its `GITHUB_TOKEN` to create the named
+   prereleases, and no downstream automation treats prereleases as stable.
+   Restrict `unstable` writes to authorized operators. Do not introduce another
+   writer for the candidate tag namespace: GHCR tag absence checks and writes
+   are not atomic.
+3. Before advancing `unstable`, coordinate with other writers and verify no
+   candidate validation or publication is queued or running. For an agent push,
+   record the task authority, actor, source SHA and remote tip (or verified
+   absence), and verify applicable branch rules. Create the branch from ratified
+   `origin/main` or push a fast-forward to the existing ref. Run
+   `pre-commit run --all-files` for changes and the local Docker builds above
+   for image-affecting changes. For a PR merge, use the delivery policy instead
+   of direct-push authority. `Validate images` builds and smoke-tests both
+   images on the exact push SHA. On success, the publisher on `main` uses that
+   attempt's archive only if the validator matches and the branch still points
+   to the tested SHA. Wait for both workflows to finish before another candidate
+   push, merge into `unstable`, or retry.
+4. Verify the completed prerelease records both GHCR digests, its Git tag
    resolves to the tested SHA, and neither stable aliases nor downstream release
    workflows changed because of the candidate. Give consumers the digest pair
    from the completed GitHub prerelease, not GHCR tags in isolation. The base
    version is the latest stable GitHub release at publication time, not a
    prediction of the next stable release.
 
-To pause, disable `Publish unstable images` in GitHub Actions, cancel queued and
-running publishers, and verify none remain. Validation can still run. On
-failure, inspect the run, GHCR, Git tag and GitHub Release before retrying.
-There is no automatic recovery hold: if concurrent runs were started, pause
-publication before reconciling their effects. A partial publication can leave
-images or a Git tag without a prerelease; it must not be consumed. Do not
-overwrite, delete, or manually complete it. After reconciling, rerun validation
-for the current `unstable` SHA; the new publisher uses a new version. If the SHA
-is no longer current, validate the new tip instead. A branch can advance between
-a freshness check and a write; the prerelease, when complete, always identifies
-the exact tested SHA.
+Allow at most one retry and 90 minutes of CI observation per task, including any
+retry. On failure, inspect the run, GHCR, Git tag, and GitHub Release. If
+publication state remains uncertain, the branch moved, or permissions or
+provenance cannot be verified, stop without retrying. A partial publication can
+leave images or a Git tag without a prerelease; do not consume, overwrite,
+delete, or manually complete it. Once the failure and any partial effects are
+understood, rerun validation for the still-current `unstable` SHA. The new
+publisher uses a new version. A branch can advance between a freshness check and
+a write; a completed prerelease always identifies the exact tested SHA.
+
+There is no automatic recovery hold. If candidates overlap, stop and have the
+repository owner pause publication before reconciling their effects: disable
+`Publish unstable images`, cancel queued and running publishers, and verify none
+remain. Validation can still run. Correct faulty source with a new, authorized
+fast-forward commit, not a ref rewrite. Existing immutable artifacts remain;
+consumers keep the last verified digest pair.
 
 ---
 
