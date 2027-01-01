@@ -29,7 +29,9 @@ gh run view <run-id> --repo Jetscale-ai/Thruster --log-failed
 ## 2. Release Flow
 
 - Entry workflow: `.github/workflows/release.yml`
-- Release execution: `Jetscale-ai/Booster/.github/workflows/release.yml@main`
+- Release execution: `Jetscale-ai/Booster/.github/workflows/release.yml`, pinned
+  to a reviewed commit and passed only its declared secrets. Review the Booster
+  workflow and its caller contract before updating the pin.
 - Downstream handoff: dispatch `Jetscale-ai/Booster` workflow
   `booster-release.yml` after a successful `main` release
 

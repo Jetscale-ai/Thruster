@@ -51,7 +51,8 @@ stay local.
 Stable releases run from `main` via the shared **Booster** reusable workflow:
 
 - Wrapper workflow: `.github/workflows/release.yml`
-- Reusable workflow: `jetscale-ai/booster/.github/workflows/release.yml`
+- Reusable workflow: `Jetscale-ai/Booster/.github/workflows/release.yml`, pinned
+  to a reviewed commit and passed only its three declared secrets.
 
 Versioning is driven by `go-semantic-release` (commit history); images are
 published to GHCR and optionally Docker Hub (if credentials exist). See
