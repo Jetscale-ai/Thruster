@@ -10,9 +10,9 @@ env:
 
 jobs:
   release:
-    # Pinned to a reviewed Booster commit: this job receives publish
-    # credentials, so a new Booster commit must be reviewed before the pin moves.
-    uses: Jetscale-ai/Booster/.github/workflows/release.yml@19dda6a5eeefe30ac9cf482065d64ed22ef307c1
+    if: github.ref == 'refs/heads/main'
+    # This job receives publish credentials; review the workflow before moving the pin.
+    uses: Jetscale-ai/Booster/.github/workflows/release.yml@bfee510ddaf5d09a00c414d4c063ea14c24b9bc6
     with:
       image_name: thruster
       dockerfile: ./Dockerfile
