@@ -12,7 +12,6 @@ jobs:
   publish:
     name: Publish the verified GHCR pair and prerelease
     if: >-
-      vars.THRUSTER_UNSTABLE_PUBLISH == 'true' &&
       github.repository == 'Jetscale-ai/Thruster' &&
       github.ref == 'refs/heads/main' &&
       github.event.workflow_run.event == 'push' &&

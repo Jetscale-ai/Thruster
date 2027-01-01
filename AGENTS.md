@@ -150,8 +150,9 @@ Thruster adopts Governance's
 [Unstable Prerelease Publication](https://github.com/Jetscale-ai/Governance/blob/main/AGENTS.md#unstable-prerelease-publication)
 for human-managed `origin/unstable` only. The agent commit, push and tag ban
 above stays in force; this is standing CI publication, not a designated
-agent-autonomy lane. A human owner activates the lane after the checks in
-[repository operations](.agents/operations.md#activate-the-unstable-lane).
+agent-autonomy lane. Before the first `unstable` push, a human owner verifies
+permissions and downstream behavior as described in
+[repository operations](.agents/operations.md#publish-from-unstable).
 
 - A same-repository push to `unstable` must pass `Validate images` on the exact
   source SHA, including both Docker build and smoke checks. The default-branch

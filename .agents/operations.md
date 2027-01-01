@@ -33,34 +33,31 @@ gh run view <run-id> --repo Jetscale-ai/Thruster --log-failed
 - Downstream handoff: dispatch `Jetscale-ai/Booster` workflow
   `booster-release.yml` after a successful `main` release
 
-### Activate the unstable lane
+### Publish from unstable
 
-1. Have a person review, commit and merge the adoption and both workflows to
-   Thruster `main`. This is also a normal `main` push and can run the existing
-   stable release and Booster dispatch. Do not treat merging as a no-op.
-2. Before activation, verify both public GHCR packages grant the Thruster
-   workflow write access, tag and release rules permit its `GITHUB_TOKEN` to
-   create the named prereleases, and no downstream automation treats prereleases
-   as stable. Restrict `unstable` writes to authorized operators. Do not
-   introduce another writer for the candidate tag namespace: GHCR tag absence
-   checks and the subsequent writes are not atomic.
-3. Set the Thruster repository Actions variable `THRUSTER_UNSTABLE_PUBLISH` to
-   `true`. Create or advance `unstable` from the ratified `main` revision with a
-   normal human push. `Validate images` tests the exact push SHA; the
-   default-branch publisher consumes that run attempt's archive only if the
-   validator matches and the branch still points to the tested SHA. Coordinate
-   one candidate at a time: wait for validation and publication to finish before
-   pushing `unstable` again or rerunning either workflow.
-4. Verify the completed prerelease records both GHCR digests, its Git tag
+1. The human-reviewed adoption and workflows must be on Thruster `main`. Before
+   the first `unstable` push, verify both public GHCR packages grant the
+   Thruster workflow write access, tag and release rules permit its
+   `GITHUB_TOKEN` to create the named prereleases, and no downstream automation
+   treats prereleases as stable. Restrict `unstable` writes to authorized
+   operators. Do not introduce another writer for the candidate tag namespace:
+   GHCR tag absence checks and the subsequent writes are not atomic.
+2. Create or advance `unstable` from the ratified `main` revision with a normal
+   human push. `Validate images` tests the exact push SHA. On success, the
+   default-branch publisher automatically consumes that attempt's archive only
+   if the validator matches and the branch still points to the tested SHA.
+   Coordinate one candidate at a time: wait for validation and publication to
+   finish before pushing `unstable` again or rerunning either workflow.
+3. Verify the completed prerelease records both GHCR digests, its Git tag
    resolves to the tested SHA, and neither stable aliases nor downstream release
    workflows changed because of the candidate. Give consumers the digest pair
    from the completed GitHub prerelease, not GHCR tags in isolation. The base
    version is the latest stable GitHub release at publication time, not a
    prediction of the next stable release.
 
-To pause, disable the variable, cancel queued and running publishers, and verify
-none remain. Disabling the variable alone does not cancel work already admitted.
-On failure, inspect the run, GHCR, Git tag and GitHub Release before retrying.
+To pause, disable `Publish unstable images` in GitHub Actions, cancel queued and
+running publishers, and verify none remain. Validation can still run. On
+failure, inspect the run, GHCR, Git tag and GitHub Release before retrying.
 There is no automatic recovery hold: if concurrent runs were started, pause
 publication before reconciling their effects. A partial publication can leave
 images or a Git tag without a prerelease; it must not be consumed. Do not
