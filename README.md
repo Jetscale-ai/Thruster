@@ -1,21 +1,24 @@
 # Thruster
 
-**Thruster** is the kinetic engine of the Jetscale infrastructure. It provides the raw operating environment and mechanical toolchain required to generate propulsion.
+**Thruster** is the kinetic engine of the Jetscale infrastructure. It provides
+the raw operating environment and mechanical toolchain required to generate
+propulsion.
 
 It serves as the **Base Image** for all upstream vehicles (specifically
 **[Booster](https://github.com/Jetscale-ai/Booster)**), providing:
 
-1. **Thruster Dev (`thruster-dev`)**: A heavy-duty Ubuntu 24.04 environment pre-loaded with the "mechanic's kit" (`curl`, `git`, `jq`, `yq`, `make`).
+1. **Thruster Dev (`thruster-dev`)**: A heavy-duty Ubuntu 24.04 environment
+   pre-loaded with the "mechanic's kit" (`curl`, `git`, `jq`, `yq`, `make`).
 2. **Thruster Runtime (`thruster`)**: A streamlined Alpine 3.22.8 combustion
    chamber, hardened for production with only the essentials (`tini`,
    `ca-certificates`).
 
 ## Architecture
 
-| Image | Base OS | Purpose | Key Tools |
-| :--- | :--- | :--- | :--- |
-| `ghcr.io/jetscale-ai/thruster-dev` | Ubuntu 24.04 | CI, DevContainers | `git`, `curl`, `vim`, `jq`, `yq`, `make`, `tini` |
-| `ghcr.io/jetscale-ai/thruster` | Alpine 3.22.8 | Production | `tini`, `ca-certificates`, `tzdata`, `bash`, `curl` |
+| Image                              | Base OS       | Purpose           | Key Tools                                           |
+| :--------------------------------- | :------------ | :---------------- | :-------------------------------------------------- |
+| `ghcr.io/jetscale-ai/thruster-dev` | Ubuntu 24.04  | CI, DevContainers | `git`, `curl`, `vim`, `jq`, `yq`, `make`, `tini`    |
+| `ghcr.io/jetscale-ai/thruster`     | Alpine 3.22.8 | Production        | `tini`, `ca-certificates`, `tzdata`, `bash`, `curl` |
 
 ## Usage
 
@@ -36,15 +39,30 @@ docker buildx build --target thruster-dev .
 docker buildx build --target thruster .
 ```
 
+### Governance capabilities
+
+With a trusted `main` checkout of Jetscale Governance beside this repo, run
+`pnpm govern --repo ../thruster` from Governance. Thruster commits its
+[import manifest](.agents/imports.json); generated agent and editor projections
+stay local.
+
 ## Release
 
-This repo releases via the shared **Booster** reusable workflow:
+Stable releases run from `main` via the shared **Booster** reusable workflow:
 
 - Wrapper workflow: `.github/workflows/release.yml`
 - Reusable workflow: `jetscale-ai/booster/.github/workflows/release.yml`
 
 Versioning is driven by `go-semantic-release` (commit history); images are
-published to GHCR and optionally Docker Hub (if credentials exist).
+published to GHCR and optionally Docker Hub (if credentials exist). See
+[delivery to `main`](.agents/operations.md#deliver-changes-to-main) for the
+approval and validation rules.
+
+A successful validation of a push to `unstable` automatically publishes both
+verified images to GHCR as `<base>-unstable.<run_id>.<run_attempt>`, with a
+matching Git tag and GitHub prerelease. It does not update `latest`, publish to
+Docker Hub, dispatch Booster, or deploy. See
+[publication and recovery](.agents/operations.md#publish-from-unstable).
 
 ## License
 

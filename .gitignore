@@ -1,0 +1,7 @@
+# Generated from the sibling Governance checkout. Commit the selection, not the projections.
+/.agents/*
+!/.agents/imports.json
+!/.agents/operations.md
+/.claude/
+/.codex/
+/.cursor/
