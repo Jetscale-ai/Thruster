@@ -2,11 +2,12 @@
 
 <!-- markdownlint-disable MD013 -->
 
-**Status:** Ratified
-**Version:** 3.0.0
-**Blueprint:** `library` (`.agents/codex/blueprints/library.md`)
-**Stack:** `go-mod` (`.agents/codex/stacks/go-mod.md`)
-**Authority:** [Supreme Constitution](https://github.com/Jetscale-ai/Governance/blob/main/AGENTS.md)
+**Status:** Ratified **Version:** 3.0.0 **Blueprint:**
+[Library](https://github.com/Jetscale-ai/Governance/blob/main/.agents/codex/blueprints/library.md)
+**Stack:**
+[Go modules](https://github.com/Jetscale-ai/Governance/blob/main/.agents/codex/stacks/go-mod.md)
+**Authority:**
+[Supreme Constitution](https://github.com/Jetscale-ai/Governance/blob/main/AGENTS.md)
 
 This document is the delegated constitution for `Jetscale-ai/Thruster`. It
 governs a foundational image repository that publishes the base execution
@@ -77,13 +78,13 @@ Load repository-local operations before providing commands or verification
 steps:
 
 ```bash
-sed -n '1,200p' .agents/AGENTS.md
+sed -n '1,200p' .agents/operations.md
 ```
 
 Or via GitHub API:
 
 ```bash
-gh api repos/Jetscale-ai/Thruster/contents/.agents/AGENTS.md --jq .content | base64 -d
+gh api repos/Jetscale-ai/Thruster/contents/.agents/operations.md --jq .content | base64 -d
 ```
 
 ## 0.8 Codex Ratification
@@ -91,24 +92,24 @@ gh api repos/Jetscale-ai/Thruster/contents/.agents/AGENTS.md --jq .content | bas
 This constitution ratifies the following Governance artifacts on
 `Jetscale-ai/Governance@main`:
 
-| Artifact | Path |
-| :--- | :--- |
-| Supreme Constitution | `AGENTS.md` |
-| Bootstrap Protocol | `.agents/codex/protocols/bootstrap.md` |
-| Ratification Protocol | `.agents/codex/protocols/ratification.md` |
-| Audit Trail Protocol | `.agents/codex/protocols/audit-trail.md` |
+| Artifact               | Path                                       |
+| :--------------------- | :----------------------------------------- |
+| Supreme Constitution   | `AGENTS.md`                                |
+| Bootstrap Protocol     | `.agents/codex/protocols/bootstrap.md`     |
+| Ratification Protocol  | `.agents/codex/protocols/ratification.md`  |
+| Audit Trail Protocol   | `.agents/codex/protocols/audit-trail.md`   |
 | CI Monitoring Protocol | `.agents/codex/protocols/ci-monitoring.md` |
-| Library Blueprint | `.agents/codex/blueprints/library.md` |
-| Go Modules Stack | `.agents/codex/stacks/go-mod.md` |
+| Library Blueprint      | `.agents/codex/blueprints/library.md`      |
+| Go Modules Stack       | `.agents/codex/stacks/go-mod.md`           |
 
 ### On-Demand Codex Loading
 
-| Trigger | Required Artifact |
-| :--- | :--- |
-| Commit and traceability questions | `.agents/codex/protocols/audit-trail.md` |
-| CI failures after direct pushes | `.agents/codex/protocols/ci-monitoring.md` |
-| Branch protection questions | `.agents/codex/protocols/branch-protection.md` |
-| Commit format | `.agents/codex/skills/core/conventional-commit/SKILL.md` |
+| Trigger                           | Required Artifact                                        |
+| :-------------------------------- | :------------------------------------------------------- |
+| Commit and traceability questions | `.agents/codex/protocols/audit-trail.md`                 |
+| CI failures after direct pushes   | `.agents/codex/protocols/ci-monitoring.md`               |
+| Branch protection questions       | `.agents/codex/protocols/branch-protection.md`           |
+| Commit format                     | `.agents/codex/skills/core/conventional-commit/SKILL.md` |
 
 ## 0.9 Repository Declaration
 
@@ -138,6 +139,38 @@ Core mandates:
 - After a successful `main` release, dispatch Booster's top-level release
   workflow so downstream images rebuild against the newest Thruster base.
 
+### Unstable prerelease publication
+
+**Owner:** Jetscale Platform. **Effective:** on human review, commit and
+publication of this adoption and the checked-in workflows on Thruster `main`.
+**Rationale:** Test the next base images without changing the stable dependency
+chain (Business Goal; SOC 2 CC8.1).
+
+Thruster adopts Governance's
+[Unstable Prerelease Publication](https://github.com/Jetscale-ai/Governance/blob/main/AGENTS.md#unstable-prerelease-publication)
+for human-managed `origin/unstable` only. The agent commit, push and tag ban
+above stays in force; this is standing CI publication, not a designated
+agent-autonomy lane. A human owner activates the lane after the checks in
+[repository operations](.agents/operations.md#activate-the-unstable-lane).
+
+- A same-repository push to `unstable` must pass `Validate images` on the exact
+  source SHA, including both Docker build and smoke checks. The default-branch
+  `Publish unstable images` workflow checks the validator against `main` and
+  refuses stale source or an unverified image archive.
+- The workflow's `GITHUB_TOKEN` may publish only the two GHCR images
+  `ghcr.io/jetscale-ai/thruster` and `ghcr.io/jetscale-ai/thruster-dev` at
+  `<stable-base>-unstable.<publisher-run-id>.<publisher-run-attempt>`. After
+  verifying both digests, it may create the matching `v<version>` tag at the
+  tested SHA and the matching GitHub prerelease. It records the source SHA,
+  validation and publication runs and attempts, identity and digests.
+- Jobs are bounded to 20 minutes each. CI serializes publication, and operators
+  run one candidate through validation and publication at a time. A failed or
+  uncertain write stops that attempt without overwriting an existing image or
+  ref. The owner verifies partial outcomes before authorizing a new attempt.
+- No mutable aliases, stable releases, Docker Hub, Booster dispatch, or
+  deployment are authorized by this lane. Downstream candidates require a
+  separate adoption. Pull requests validate only.
+
 ## 3. Architectural Invariants
 
 - Critical tool versions in the image should be pinned when feasible.
@@ -149,6 +182,6 @@ Core mandates:
 
 README, roadmap, and workflow docs must reflect:
 
-- Alpine 3.21 as the runtime base
+- Alpine 3.22.8 as the runtime base
 - the canonical `Jetscale-ai/*` repository naming
 - the live downstream release handoff to Booster
