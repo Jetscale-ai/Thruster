@@ -22,4 +22,3 @@ repos:
       - id: prettier
         types: [markdown]
         args: [--prose-wrap=always]
-
