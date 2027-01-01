@@ -138,7 +138,8 @@ Core mandates:
 ## 2. Release Contract
 
 - Wrapper workflow: `.github/workflows/release.yml`
-- Reusable workflow: `Jetscale-ai/Booster/.github/workflows/release.yml@main`
+- Reusable workflow: `Jetscale-ai/Booster/.github/workflows/release.yml`, pinned
+  to a reviewed commit and passed only its declared secrets.
 - After a successful `main` release, dispatch Booster's top-level release
   workflow so downstream images rebuild against the newest Thruster base.
 
