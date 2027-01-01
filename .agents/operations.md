@@ -33,6 +33,23 @@ gh run view <run-id> --repo Jetscale-ai/Thruster --log-failed
 - Downstream handoff: dispatch `Jetscale-ai/Booster` workflow
   `booster-release.yml` after a successful `main` release
 
+### Deliver changes to main
+
+The [delivery amendment](../AGENTS.md#delivery-policy) is not effective until
+human-ratified on `main`. Until then, a person must commit and push. Once it
+lands, authorized agents can commit and push to non-protected task branches.
+Deliver to `main` by pull request. Before merging, the agent must verify that
+`Validate images` passed for that PR head, that a current-head DR-007 risk
+assessment is recorded, and that all required checks, approvals and holds are
+satisfied. Do not rely on Referee or on GitHub enforcing these local policy
+checks. Low and Medium need no additional Thruster human approval; High and
+Critical need a person's current-head approval. `unstable` to `main` promotions
+still need a person's approval at every tier.
+
+A `main` merge can run the stable release and dispatch Booster, including when
+Thruster publishes no new version. Opening or validating a PR does not publish
+images. Never use a merge to test candidate publication.
+
 ### Publish from unstable
 
 1. The human-reviewed adoption and workflows must be on Thruster `main`. Before

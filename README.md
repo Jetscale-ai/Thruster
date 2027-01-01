@@ -54,7 +54,9 @@ Stable releases run from `main` via the shared **Booster** reusable workflow:
 - Reusable workflow: `jetscale-ai/booster/.github/workflows/release.yml`
 
 Versioning is driven by `go-semantic-release` (commit history); images are
-published to GHCR and optionally Docker Hub (if credentials exist).
+published to GHCR and optionally Docker Hub (if credentials exist). See
+[delivery to `main`](.agents/operations.md#deliver-changes-to-main) for the
+approval and validation rules.
 
 A successful validation of a push to `unstable` automatically publishes both
 verified images to GHCR as `<base>-unstable.<run_id>.<run_attempt>`, with a
