@@ -10,7 +10,7 @@
 # ------------------------------------------
 # TARGET: thruster-dev
 # ------------------------------------------
-FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS thruster-dev
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS thruster-dev
 
 ENV DEBIAN_FRONTEND=noninteractive
 SHELL ["/bin/bash", "-c"]
@@ -59,10 +59,15 @@ RUN curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/
     install -m 0755 /tmp/yq /usr/bin/yq && \
     rm -f /tmp/yq
 
+RUN set -o pipefail && \
+    grep -qx 'VERSION_ID="26.04"' /etc/os-release && \
+    git --version && make --version && \
+    printf 'status: ok\n' | yq -o=json . | jq -e '.status == "ok"'
+
 # -----------------------------------------
 # TARGET: thruster
 # -----------------------------------------
-FROM alpine:3.22.8@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f AS thruster
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS thruster
 
 RUN apk upgrade --no-cache && \
     apk add --no-cache --upgrade \
@@ -84,5 +89,9 @@ RUN apk upgrade --no-cache && \
 RUN test -s /etc/ssl/certs/ca-certificates.crt \
     && ! grep -qF "MIICTjCCAdOgAwIBAgIKPPYHqWhwDtqLhDAKBggqhkjOPQQDAzBrMQswCQYDVQQG" /etc/ssl/certs/ca-certificates.crt \
     && ! test -e /etc/ssl/certs/ca-cert-emSign_ECC_Root_CA_-_G3.pem
+
+RUN test -s /usr/share/zoneinfo/UTC && \
+    /sbin/tini -s -- /bin/bash -o pipefail -ec \
+    'curl -fsS file:///etc/alpine-release | grep -Eq "^3[.]25[.][0-9]+$"'
 
 ENTRYPOINT ["/sbin/tini", "--"]
