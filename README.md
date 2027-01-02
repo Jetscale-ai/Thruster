@@ -7,18 +7,22 @@ propulsion.
 It serves as the **Base Image** for all upstream vehicles (specifically
 **[Booster](https://github.com/Jetscale-ai/Booster)**), providing:
 
-1. **Thruster Dev (`thruster-dev`)**: A heavy-duty Ubuntu 24.04 environment
+1. **Thruster Dev (`thruster-dev`)**: A heavy-duty Ubuntu 26.04 LTS environment
    pre-loaded with the "mechanic's kit" (`curl`, `git`, `jq`, `yq`, `make`).
-2. **Thruster Runtime (`thruster`)**: A streamlined Alpine 3.22.8 combustion
+2. **Thruster Runtime (`thruster`)**: A streamlined Alpine 3.25.1 combustion
    chamber, hardened for production with only the essentials (`tini`,
    `ca-certificates`).
 
 ## Architecture
 
-| Image                              | Base OS       | Purpose           | Key Tools                                           |
-| :--------------------------------- | :------------ | :---------------- | :-------------------------------------------------- |
-| `ghcr.io/jetscale-ai/thruster-dev` | Ubuntu 24.04  | CI, DevContainers | `git`, `curl`, `vim`, `jq`, `yq`, `make`, `tini`    |
-| `ghcr.io/jetscale-ai/thruster`     | Alpine 3.22.8 | Production        | `tini`, `ca-certificates`, `tzdata`, `bash`, `curl` |
+| Image                              | Base OS          | Purpose           | Key Tools                                           |
+| :--------------------------------- | :--------------- | :---------------- | :-------------------------------------------------- |
+| `ghcr.io/jetscale-ai/thruster-dev` | Ubuntu 26.04 LTS | CI, DevContainers | `git`, `curl`, `vim`, `jq`, `yq`, `make`, `tini`    |
+| `ghcr.io/jetscale-ai/thruster`     | Alpine 3.25.1    | Production        | `tini`, `ca-certificates`, `tzdata`, `bash`, `curl` |
+
+These bases describe this checkout. The
+[v1.4.6 stable control](https://github.com/Jetscale-ai/Thruster/releases/tag/v1.4.6)
+uses Ubuntu 24.04 LTS and Alpine 3.22.8.
 
 ## Usage
 
@@ -48,8 +52,8 @@ multi-arch index digest, cross-check it (for example against
 update the `FROM` line in a reviewed change:
 
 ```bash
-docker buildx imagetools inspect ubuntu:24.04 --format '{{json .Manifest.Digest}}'
-docker buildx imagetools inspect alpine:3.22.8 --format '{{json .Manifest.Digest}}'
+docker buildx imagetools inspect ubuntu:26.04 --format '{{json .Manifest.Digest}}'
+docker buildx imagetools inspect alpine:3.25.1 --format '{{json .Manifest.Digest}}'
 ```
 
 The `yq` download is verified against `YQ_SHA256`; update it together with
